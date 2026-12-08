@@ -1,3 +1,45 @@
+const GUARDS_JS = String.raw`
+/* ---- Lead junk guards. Shared across every lead form on the site (calculator gate,
+   Evaluate pages) and mirrored in content/readiness-funnel.src.html and
+   netlify/functions/submit.mjs. Change all three together. ---- */
+var CV_JUNK_NAME=/^(test|testing|tester|asdf|qwerty|abc|xyz|aaa|na|n\/a|none|null|undefined|anon|anonymous|user|admin|first|name|firstname|first name|full name|me)$/i;
+var CV_SHORT_NAMES=/^(jo|ty|bo|al|ed|vi|di|su|lu|mo|ky|aj|jb|jp|tj|cj|dj|rj|pj|jd|kc|bj|jj|ki|li|ai|an|yu|wu|xu|hu|ng|om|ox|el|em|ev|ia|io|ja|ju|ka|ko|la|le|lo|ma|mi|na|ni|no|ra|re|ri|ro|ru|sa|si|so|ta|ti|to|tu|ya|yo|zo)$/i;
+var CV_JUNK_EMAIL_DOMAIN=/(^|\.)(test|example|example\.com|example\.net|example\.org|test\.com|test\.net|test\.org|email\.com|mail\.com|fake\.com|asdf\.com|abc\.com|aaa\.com|xyz\.com|localhost|invalid|mailinator\.com|guerrillamail\.com|10minutemail\.com|tempmail\.com|temp-mail\.org|yopmail\.com|sharklasers\.com|trashmail\.com|dispostable\.com|getnada\.com|maildrop\.cc)$/i;
+var CV_JUNK_EMAIL_LOCAL=/^(test|testing|tester|asdf|qwerty|abc|xyz|aaa|fake|none|null|noreply|no-reply|email|mail|user|admin|example|a|x)[0-9]*$/i;
+function cvValidName(v){
+  var t=(v||'').trim();
+  if(t.length<2||t.length>60) return false;
+  if(!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ' .-]*$/.test(t)) return false;
+  var w=t.split(/\s+/)[0];
+  if(w.length===2&&!CV_SHORT_NAMES.test(w)) return false;
+  if(!CV_SHORT_NAMES.test(w)&&!/[aeiouyAEIOUYÀ-ɏ]/.test(w)) return false;
+  if(/^(.)\1+$/.test(w)) return false;
+  if(CV_JUNK_NAME.test(t)||CV_JUNK_NAME.test(w)) return false;
+  return true;
+}
+function cvValidEmail(v){
+  var t=(v||'').trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(t)) return false;
+  var p=t.split('@'),local=p[0],domain=p[1];
+  if(CV_JUNK_EMAIL_DOMAIN.test(domain)) return false;
+  if(CV_JUNK_EMAIL_LOCAL.test(local)) return false;
+  if(/^(.)\1{2,}@/.test(t)) return false;
+  if(/^([a-z])\1*[0-9]*$/.test(local)&&local.length<=3) return false;
+  if(/^[a-z]{5,}$/.test(local)&&!/[aeiouy]/.test(local)) return false;
+  return true;
+}
+function cvValidMobile(v){
+  var d=(v||'').replace(/[\s()-]/g,'').replace(/^\+?61/,'0');
+  if(!/^04\d{8}$/.test(d)) return false;
+  var tail=d.slice(2);
+  if(/^(\d)\1{7}$/.test(tail)) return false;
+  if(/^(\d)\1{5,}/.test(tail)) return false;
+  if('0123456789'.indexOf(tail)>=0||'9876543210'.indexOf(tail)>=0) return false;
+  if(/^(\d{2})\1{3}$/.test(tail)||/^(\d{4})\1$/.test(tail)) return false;
+  return true;
+}
+`;
+
 const fs = require('fs');
 const path = require('path');
 // Output directory = wherever this script lives. Must stay relative so the
@@ -1361,9 +1403,9 @@ ${pageHero('Calculator','Borrowing &amp; buying power calculator','What can you 
     <div id="gate" class="calc-gate">
       <h3 class="serif" style="font-size:1.4rem;margin-bottom:.4rem">Where should we send your results?</h3>
       <p style="color:var(--muted);font-size:.92rem;margin-bottom:1.1rem">Enter your details to unlock your indicative buying power and growth picture. We'll also send you a copy.</p>
-      <div class="cf"><label>Full name</label><input id="g_name" placeholder="Jane Smith"></div>
-      <div class="cf"><label>Email</label><input id="g_email" type="email" placeholder="jane@email.com"></div>
-      <div class="cf"><label>Phone</label><input id="g_phone" inputmode="tel" placeholder="0400 000 000"></div>
+      <div class="cf"><label>Full name</label><input id="g_name" autocomplete="name" placeholder="Jane Smith"></div>
+      <div class="cf"><label>Email</label><input id="g_email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+      <div class="cf"><label>Mobile</label><input id="g_phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="04XX XXX XXX"></div>
       <input id="cv_hp" name="cv_hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" placeholder="">
       <p class="gate-notice">CapitalVue Pty Ltd (ABN 56 671 085 028) collects your details to respond to your enquiry and provide our services. We may share information with service providers, some located overseas, and use cookies and tracking (Google, Meta, HubSpot). Our <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> explains how we handle your information and how to access, correct or complain.</p>
       <label class="gate-consent"><input type="checkbox" id="g_consent"><span>I've read and agree to CapitalVue's Privacy Policy.</span></label>
@@ -1463,6 +1505,7 @@ ${pageHero('Calculator','Borrowing &amp; buying power calculator','What can you 
 (function(){
   if(!document.getElementById('revealBtn')) return;
   function hsCtx(n){var c={pageUri:location.href,pageName:n||document.title},p=document.cookie.split(";");for(var i=0;i<p.length;i++){var k=p[i].trim();if(k.indexOf("hubspotutk=")===0){c.hutk=k.slice(11);break;}}return c;}
+${GUARDS_JS}
   var HSCALC="https://api-ap1.hsforms.com/submissions/v3/integration/submit/45491120/9f419495-172c-4c2b-9578-e0e87d37fbbe";
   function el(id){return document.getElementById(id);}
   function num(id){var s=(el(id).value||'').toString().replace(/[^0-9.]/g,'');var v=parseFloat(s);return isNaN(v)?0:v;}
@@ -1524,9 +1567,9 @@ ${pageHero('Calculator','Borrowing &amp; buying power calculator','What can you 
     if((el('cv_hp').value||'')!==''){return;}   // honeypot (non-autofill name so browsers don't fill it): bots fill this, humans never see it
     var name=(el('g_name').value||'').trim(),email=(el('g_email').value||'').trim(),phone=(el('g_phone').value||'').trim();
     var err=el('gate_err');
-    if(!name){err.textContent='Please enter your name.';return;}
-    if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)){err.textContent='Please enter a valid email.';return;}
-    if(phone.replace(/[^0-9]/g,'').length<8){err.textContent='Please enter a valid phone number.';return;}
+    if(!cvValidName(name)){err.textContent='Please enter your name (letters only).';el('g_name').focus();return;}
+    if(!cvValidEmail(email)){err.textContent='Please enter the email address you actually use. Your results are sent there.';el('g_email').focus();return;}
+    if(!cvValidMobile(phone)){err.textContent='Please enter a real Australian mobile number.';el('g_phone').focus();return;}
     if(!el('g_consent').checked){err.textContent='Please agree to the Privacy Policy to continue.';return;}
     err.textContent='';
     var mkt=el('g_mkt')&&el('g_mkt').checked;
@@ -1794,6 +1837,7 @@ const evalNegBody = `
 <script>
 (function(){
   var f=document.getElementById('cv-evalneg-form'); if(!f) return;
+${GUARDS_JS}
   var HS=${JSON.stringify(EN_HS)};
   var s1=document.getElementById('en-step1'), s3=document.getElementById('en-done');
   var tfEl=document.getElementById('en-chosen-tf'), err=document.getElementById('cv-err');
@@ -1860,9 +1904,9 @@ const evalNegBody = `
     var nm=document.getElementById('cv-name'), mb=document.getElementById('cv-mobile'), em=document.getElementById('cv-email'), cb=document.getElementById('cv-consent'), ce=document.getElementById('cv-consent-err');
     var ok=true, first=null, norm=mobile(mb.value);
     function flag(el,msg){ferr(el,msg);if(msg){ok=false;if(!first)first=el;}}
-    flag(nm,nm.value.trim()?'':'Please enter your first name.');
-    flag(mb,mb.value.trim()?(norm?'':'Please enter an Australian mobile, e.g. 0412 345 678.'):'Please enter your mobile number.');
-    flag(em,em.value.trim()?(emailOk(em.value.trim())?'':'Please check your email address, e.g. name@example.com.'):'Please enter your email address.');
+    flag(nm,nm.value.trim()?(cvValidName(nm.value)?'':'Please enter your first name (letters only).'):'Please enter your first name.');
+    flag(mb,mb.value.trim()?((norm&&cvValidMobile(mb.value))?'':'Please enter a real Australian mobile, e.g. 04XX XXX XXX.'):'Please enter your mobile number.');
+    flag(em,em.value.trim()?((emailOk(em.value.trim())&&cvValidEmail(em.value))?'':'Please enter the email address you actually use.'):'Please enter your email address.');
     if(!cb.checked){ce.textContent='Please tick to confirm you agree.';ce.hidden=false;ok=false;if(!first)first=cb;}else{ce.hidden=true;}
     if(!ok){first.focus();return;}
     err.hidden=true;

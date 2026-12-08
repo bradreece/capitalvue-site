@@ -40,7 +40,7 @@
    Upstream 1.0.0 accepts any POST and emails any address in the body, which
    makes it an open relay on a verified sending domain. Do not "upgrade" back
    to a build without these three controls. */
-const VERSION = "1.5.0";
+const VERSION = "1.5.1";
 const BUILD = "2026-11-22";
 const BASED_ON = "1.0.0";
 const HARDENING = ["origin-allowlist", "honeypot", "field-length-caps"];
@@ -111,6 +111,7 @@ const isEmail = (v) => {
   const [local, domain] = t.split("@");
   if (JUNK_EMAIL_DOMAIN.test(domain)) return false;
   if (JUNK_EMAIL_LOCAL.test(local)) return false;
+  if (/^[a-z]{5,}$/.test(local) && !/[aeiouy]/.test(local)) return false;
   if (/^(.)\1{2,}@/.test(t)) return false;
   if (/^([a-z])\1*[0-9]*$/.test(local) && local.length <= 3) return false;
   return true;
@@ -387,10 +388,6 @@ const CALC_SOURCE = "buying_power_calculator";
 const CALC_MAX = 50000000;
 const aud = (n) => "$" + Math.round(n).toLocaleString("en-AU");
 const calcNum = (v) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= CALC_MAX ? Math.round(v) : null);
-const isPhone = (v) => {
-  const d = String(v ?? "").replace(/[^0-9]/g, "");
-  return d.length >= 8 && d.length <= 15;
-};
 function calcFigures(payload) {
   const c = payload.calc || {};
   const budget = calcNum(c.budget), maxLoan = calcNum(c.maxLoan), repay = calcNum(c.repay);
@@ -665,7 +662,7 @@ export default async (req) => {
     !isEmail(contact.email) ||
     String(contact.email).length > MAX.email ||
     // The calculator gate takes any phone number, not only AU mobiles.
-    !(isCalc ? isPhone(contact.mobile) : isAuMobile(contact.mobile)) ||
+    !isAuMobile(contact.mobile) ||
     String(contact.mobile).length > MAX.mobile
   ) {
     return new Response(JSON.stringify({ error: "Invalid contact details", version: VERSION }), { status: 400, headers });

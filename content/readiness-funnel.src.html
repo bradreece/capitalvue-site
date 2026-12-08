@@ -687,6 +687,7 @@ function validEmail(v){
   const [local, domain] = t.split("@");
   if(JUNK_EMAIL_DOMAIN.test(domain)) return false;
   if(JUNK_EMAIL_LOCAL.test(local)) return false;
+  if(/^[a-z]{5,}$/.test(local) && !/[aeiouy]/.test(local)) return false;                 // "bdvzhhx@": keyboard mash
   if(/^(.)\1{2,}@/.test(t)) return false;                                            // "seee@", "aaaa@"
   if(/^([a-z])\1*[0-9]*$/.test(local) && local.length <= 3) return false;              // "a@", "aa1@"
   return true;
