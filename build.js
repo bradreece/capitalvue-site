@@ -2337,7 +2337,7 @@ ${HEADLINES_CSS}
 
 <h2>Where this time is different</h2>
 <p>Both of my examples ended with interest rates being cut. The Reserve Bank lowered the cash rate by 3 percentage points in the second half of 2008 (RBA, Statement on Monetary Policy, February 2009). In 2020 it cut the cash rate to 0.25 per cent in March and to 0.10 per cent in November, the month after I settled (RBA, cash rate target).</p>
-<p>Right now rates are rising. I cannot tell you this one ends the same way, and you should be wary of anyone who says they can.</p>
+<p>Right now rates are not being cut. The Reserve Bank raised five times in 2026 and held in December. I cannot tell you this one ends the same way, and you should be wary of anyone who says they can.</p>
 
 <h2>Who should wait</h2>
 <ul>
