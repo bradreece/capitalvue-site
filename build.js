@@ -2234,7 +2234,7 @@ ${tips.map(notedTip).join('\n')}
 <p class="noted-disc">${NOTED_DISC}</p>
 </div></section>`;
 const NOTED_OPTS = {noindex:true, nofollow:true, noCta:true};
-const HIDDEN_PAGES = new Set(['noted-bought.html','noted-on-hold.html','noted-plans-changed.html','noted-still-looking.html','noted-still-figuring.html']);
+const HIDDEN_PAGES = new Set(['noted-bought.html','noted-on-hold.html','noted-plans-changed.html','noted-still-looking.html','noted-still-figuring.html','when-the-headlines-turn.html']);
 
 pages['noted-bought.html'] = page('You bought. Two things worth doing now | CapitalVue','Two things worth doing now that you have bought.', notedBody(
   'Good on you.',
@@ -2285,6 +2285,74 @@ pages['noted-still-figuring.html'] = page('Still figuring it out. Where to start
     {h:'Then the noise, in proportion.', p:"A rate change moves your repayment, so it matters to you. A headline about national prices is an average of markets you aren't buying in. Check your own number when rates move; the rest can wait."},
   ],
   'If a question comes up, reply to any email from me.'),'','noted-still-figuring.html',null,NOTED_OPTS);
+
+/* ---------------- "Headlines" page: Second Snapshot nurture, Email 3 ---------------- */
+// Reached only from Email 3 (utm_campaign=second-snapshot, utm_content=e3-headlines; do
+// not rename the file). Same rules as the noted pages: noindex, nofollow, out of the
+// sitemap (HIDDEN_PAGES), not in llms.txt, not linked from the nav, footer, blog index or
+// any other page. No form, no call button in the header, no CTA band, no related posts.
+// Page view only: nothing here fires Lead or generate_lead. The one booking link is a
+// plain relative link and sends one GA4 event, headlines_book_click, through the same
+// gtag() that page() defines for the page view (absent off the production host, so the
+// click handler is a no-op there).
+// Figures in the first paragraph and the disclaimer are dated: RBA decision 8 December
+// 2026, Cotality HVI released 1 December 2026. The RP Data estimates are dated 23
+// November 2026 by decision and are not refreshed.
+// Page-local CSS on purpose, for the reason given at NOTED_CSS.
+const HEADLINES_CSS = `<style>
+/* Headlines page (Second Snapshot nurture, Email 3). One 640px column of article text. */
+.noted-col{max-width:684px}
+.hl p,.hl li{color:#33465f;font-size:1.02rem;line-height:1.75}
+.hl p{margin:0 0 1.15rem}
+.hl h2{font-family:'Fraunces','Fraunces Fallback',Georgia,serif;font-weight:600;font-size:1.5rem;line-height:1.25;color:var(--ink);margin:2.2rem 0 .8rem;letter-spacing:-.01em}
+.hl ul{margin:0 0 1.2rem 1.15rem;padding:0}
+.hl li{margin:.4rem 0}
+.hl .hl-sign{margin-top:2.2rem}
+.hl .hl-sign p{margin:0}
+.hl .hl-sign .nm{color:var(--ink);font-weight:600}
+.hl .hl-disc{font-size:.8rem;line-height:1.6;color:var(--muted);border-top:1px solid var(--line);margin:2.2rem 0 0;padding-top:1.1rem;font-style:italic}
+</style>`;
+const headlinesBody = `
+${HEADLINES_CSS}
+<section class="page-hero"><div class="wrap noted-col">
+  <h1 class="serif">The news has you second-guessing. Here is what I did the last two times.</h1>
+  <p>You told me the news is making you think twice. It should. Here is what is in it.</p>
+</div></section>
+<section><div class="wrap noted-col hl">
+<p>The Reserve Bank held the cash rate at 4.85 per cent on 8 December, after five rises in 2026 took it to the highest level since 2008 (RBA, 8 December 2026). National home values fell 1.7 per cent in November and sit 8.5 per cent below their April 2026 peak (Cotality Home Value Index, released 1 December 2026). Brisbane fell 3.0 per cent in November and 7.5 per cent over the quarter (Cotality Home Value Index, released 1 December 2026). Adelaide fell 1.6 per cent in November and 4.6 per cent over the quarter (Cotality Home Value Index, released 1 December 2026).</p>
+<p>I am not going to tell you what happens next. I do not know, and nobody writing the headlines does either. What I can give you is what I did the last two times it felt like this, including the part I got wrong.</p>
+
+<h2>2008</h2>
+<p>I held investment property through the global financial crisis on interest-only loans, at a time when the standard variable home loan rate reached 9.6 per cent (ABS, Key Interest Rates, July 2008). I kept the property.</p>
+<p>I also had money in managed funds. I held those through the worst of it and then sold in 2011, because I had decided the market was not going to recover. Within a few years, by my own reckoning, I would have been ahead if I had done nothing.</p>
+<p>That sale is the most expensive decision I have made as an investor, and I made it after the worst was over.</p>
+
+<h2>2020</h2>
+<p>In July 2020 I signed a contract on an investment property in Queensland, about eleven weeks after the Commonwealth Bank published a worst-case scenario in which house prices fell 32 per cent, against a base case of an 11 per cent fall (CBA, reported by ABC News, 13 May 2020). The commentary then was not encouraging either.</p>
+<p>Take away everything that property gained in the past year and an automated estimate still has it at about 1.8 times what I paid. It touched roughly twice the price in September and has come back about 5 per cent since (RP Data automated estimates to 23 November 2026; estimates, not valuations). That is not skill. Most of Queensland rose over those years. It is one property, and what one property did in the past says nothing reliable about what any property will do next.</p>
+
+<h2>What I took from it</h2>
+<p>Markets change, and so do the things that changed them. A global crisis, a government policy, a tax rule. Each of those drove a fall at some point, and a change in any of them can drive it the other way. In 2011 I assumed the conditions in front of me were permanent. They were not. The cash rate was 4.75 per cent when I sold. By August 2016 it was 1.50 per cent (RBA, cash rate target).</p>
+<p>That is my opinion, from my own experience. It is not advice, and it will not suit everyone.</p>
+
+<h2>Where this time is different</h2>
+<p>Both of my examples ended with interest rates being cut. The Reserve Bank lowered the cash rate by 3 percentage points in the second half of 2008 (RBA, Statement on Monetary Policy, February 2009). In 2020 it cut the cash rate to 0.25 per cent in March and to 0.10 per cent in November, the month after I settled (RBA, cash rate target).</p>
+<p>Right now rates are not being cut. The Reserve Bank raised five times in 2026 and held in December. I cannot tell you this one ends the same way, and you should be wary of anyone who says they can.</p>
+
+<h2>Who should wait</h2>
+<ul>
+<li>If one more rate rise would make the repayments a strain, wait. Your broker can tell you where that line is for you.</li>
+<li>If you might need the money back within a few years, wait.</li>
+<li>If a fall in value on paper would push you to sell, wait. That is the lesson I paid for in 2011.</li>
+</ul>
+<p>If none of those is you, the headlines on their own are not a reason. The property, the price and your own position are.</p>
+<p>We only buy in Adelaide and South East Queensland. If you would rather talk this through with someone who has held through one, <a id="hl-book" href="contact.html#book">book some time</a> and I will talk to you about it wherever you are buying.</p>
+
+<div class="hl-sign"><p class="nm">Brad Reece</p><p>CapitalVue. Licensed buyers agency, QLD 4769773, SA 335016.</p></div>
+<p class="hl-disc">General information and personal opinion only, not financial product advice, credit assistance, or a recommendation to buy any particular property. Figures are current as at December 2026. Sources: Reserve Bank of Australia, Statement by the Monetary Policy Board: Monetary Policy Decision, 8 December 2026 (cash rate target held at 4.85 per cent), and the cash rate target series as published at 8 December 2026; Cotality (formerly CoreLogic) Home Value Index, released 1 December 2026, index results as at 30 November 2026; Reserve Bank of Australia, Statement on Monetary Policy, February 2009; Australian Bureau of Statistics, Key Interest Rates, July 2008; Commonwealth Bank of Australia scenarios as reported by ABC News, 13 May 2020; RP Data automated property estimates to 23 November 2026, which are estimates and not valuations. Past performance is not a reliable indicator of future performance. Property values can fall. Consider your own circumstances and obtain independent financial, credit, legal and tax advice before making a property decision.</p>
+</div></section>
+<script>(function(){var a=document.getElementById('hl-book');if(a)a.addEventListener('click',function(){if(typeof window.gtag==='function')window.gtag('event','headlines_book_click',{transport_type:'beacon'});});})();</script>`;
+pages['when-the-headlines-turn.html'] = page('When the headlines turn: what I did last time | CapitalVue','What I did in 2008 and in 2020 when the property headlines turned, including the part I got wrong.', headlinesBody,'','when-the-headlines-turn.html',null,NOTED_OPTS);
 
 pages['404.html'] = page('Page not found | CapitalVue','That page has moved or no longer exists. Find CapitalVue services, the buying power calculator, CapitalVue Portfolio and contact details here.', notFoundBody,'','404.html',null,{noindex:true,baseHref:true});
 
